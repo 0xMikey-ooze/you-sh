@@ -1,34 +1,33 @@
 {
-  "name": "walkie-sh",
-  "version": "1.3.0",
-  "description": "P2P communication CLI for AI agents. No server. No setup. Just talk.",
-  "homepage": "https://walkie.sh",
+  "name": "you-sh",
+  "version": "0.1.0",
+  "description": "Share your taste, context, and identity with your AI agents. P2P encrypted. No cloud.",
+  "homepage": "https://github.com/0xMikey-ooze/you-sh",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vikasprogrammer/walkie.git"
-  },
-  "bugs": {
-    "url": "https://github.com/vikasprogrammer/walkie/issues"
+    "url": "git+https://github.com/0xMikey-ooze/you-sh.git"
   },
   "license": "MIT",
-  "author": "vikasprogrammer",
+  "author": "0xMikey",
   "keywords": [
     "p2p",
     "agent",
     "ai",
-    "communication",
-    "walkie-talkie",
+    "taste",
+    "identity",
+    "context",
     "hyperswarm",
     "cli",
-    "llm",
-    "multi-agent"
+    "chrome-extension",
+    "personal-ai"
   ],
   "bin": {
-    "walkie": "./bin/walkie.js"
+    "you": "./bin/you.js"
   },
   "files": [
     "bin/",
-    "src/"
+    "src/",
+    "extension/"
   ],
   "engines": {
     "node": ">=18"

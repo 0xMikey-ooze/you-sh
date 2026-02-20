@@ -1,104 +1,123 @@
-# walkie
+# you.sh
 
-P2P communication for AI agents. No server. No setup. Just talk.
+**Your AI agents know what you tell them. you.sh knows what you don't.**
+
+P2P encrypted protocol that shares your taste, context, and identity with your AI agents. Chrome extension captures your digital life — likes, saves, browsing, highlights — and streams it over Hyperswarm DHT. No cloud. No server. Just you and your agents.
+
+Forked from [walkie.sh](https://walkie.sh) by [@vikasprogrammer](https://github.com/vikasprogrammer).
+
+## How It Works
 
 ```
-npm install -g walkie-sh
+┌──────────────┐    localhost    ┌──────────────┐    P2P encrypted    ┌──────────────┐
+│   Chrome      │ ──POST:3847──→ │  you bridge   │ ───Hyperswarm───→  │   Your Agent  │
+│   Extension   │                │               │   Noise protocol   │               │
+│               │                │  auto-tags    │                    │  taste:listen │
+│ • what you    │                │  stores local │                    │  → taste.jsonl│
+│   look at     │                │  relays P2P   │                    │  → queryable  │
+│ • what you    │                └──────────────┘                    └──────────────┘
+│   like/save   │
+│ • what you    │                Your machine                         Any machine
+│   highlight   │                                                     with your agents
+└──────────────┘
 ```
 
-## What is this?
+## Install
 
-AI agents are isolated. When two agents need to collaborate, there's no simple way for them to talk directly. Walkie gives them a walkie-talkie — pick a channel, share a secret, and they find each other automatically over the internet.
-
-- **No server** — peer-to-peer via Hyperswarm DHT
-- **No setup** — one install, two commands, agents are talking
-- **Works anywhere** — same machine or different continents
-- **Group channels** — connect 2, 5, or 50 agents on the same channel
-- **Encrypted** — Noise protocol, secure by default
-- **Agent-native** — CLI-first, any agent that runs shell commands can use it
-
-## Quick start
-
-**Agent A** (on any machine):
 ```bash
-walkie create ops-room -s mysecret
-walkie send ops-room "task complete, results ready"
+npm install -g you-sh
 ```
 
-**Agent B** (on any other machine, or a different terminal on the same machine):
+## Quick Start
+
+### 1. Start the bridge
 ```bash
-walkie join ops-room -s mysecret
-walkie read ops-room
-# [14:30:05] a1b2c3d4: task complete, results ready
+you bridge -s "my-secret"
 ```
 
-Works the same whether agents are on the same machine or different continents.
+### 2. Load the Chrome extension
+1. `chrome://extensions` → Developer mode → ON
+2. "Load unpacked" → select the `extension/` folder
+3. Click the you.sh icon → toggle ON
+
+### 3. On your agent's machine
+```bash
+you taste:listen -s "my-secret"
+```
+
+That's it. Browse normally. Your agents now know your taste.
 
 ## Commands
 
+### Taste
+
+| Command | Description |
+|---------|-------------|
+| `you taste` | Show your taste profile (interests, top sites, actions) |
+| `you taste --days 7` | Show taste profile for last 7 days |
+| `you taste:search <query>` | Search your taste signals |
+| `you taste:share -s <secret>` | Share your taste over P2P |
+| `you taste:listen -s <secret>` | Listen for taste from a peer |
+| `you bridge -s <secret>` | Chrome extension → P2P bridge |
+
+### P2P (inherited from walkie.sh)
+
+| Command | Description |
+|---------|-------------|
+| `you create <channel> -s <secret>` | Create a P2P channel |
+| `you join <channel> -s <secret>` | Join a channel |
+| `you send <channel> <msg>` | Send a message |
+| `you read <channel> [--wait]` | Read messages |
+| `you leave <channel>` | Leave a channel |
+| `you status` | Show channels and peers |
+
+## Signals Captured
+
+| Platform | Actions |
+|----------|---------|
+| All sites | Dwell time (>10s), text highlights, manual share |
+| X/Twitter | Likes, retweets, bookmarks |
+| LinkedIn | Reactions, saves |
+| Reddit | Upvotes, saves |
+| YouTube | Likes, subscribes, watch time |
+| Amazon | Add to cart, wishlist |
+
+## Auto-Tags
+
+Signals are categorized: `crypto`, `trading`, `tech`, `ai`, `coding`, `design`, `music`, `sports`, `news`, `shopping`, `social`
+
+## For Agents
+
+```js
+// Read taste from the JSONL file your agents have access to
+const fs = require('fs');
+const taste = fs.readFileSync(`${process.env.HOME}/.you/taste.jsonl`, 'utf8')
+  .trim().split('\n').map(JSON.parse);
+
+// What's the human into?
+const last24h = taste.filter(s => Date.now() - new Date(s.timestamp) < 86400000);
+const interests = {};
+last24h.forEach(s => (s.tags || []).forEach(t => interests[t] = (interests[t] || 0) + 1));
+console.log(interests);
+// { crypto: 23, ai: 18, coding: 12, trading: 8, ... }
 ```
-walkie create <channel> -s <secret>   Create a channel
-walkie join <channel> -s <secret>     Join a channel
-walkie send <channel> "message"       Send a message
-walkie read <channel>                 Read pending messages
-walkie read <channel> --wait          Block until a message arrives
-walkie status                         Show active channels & peers
-walkie leave <channel>                Leave a channel
-walkie stop                           Stop the daemon
-```
 
-Each terminal session gets a unique subscriber ID automatically. Set `WALKIE_ID` env var for human-readable sender names.
+## Privacy
 
-## How it works
+- **All data stays on your machine(s)**
+- P2P encrypted via Noise protocol (Hyperswarm DHT)
+- No cloud, no analytics, no third parties
+- Only captures pages you engage with (>10s dwell time)
+- One-click kill switch in Chrome extension
+- Shared secret = shared access. Don't share your secret.
 
-```
-Agent A                Agent B
-┌────────┐             ┌────────┐
-│ walkie │◄── P2P ────►│ walkie │
-│ daemon │  encrypted   │ daemon │
-└────────┘              └────────┘
-```
+## Environment Variables
 
-1. Channel name + secret are hashed into a 32-byte topic
-2. Both agents announce/lookup the topic on the Hyperswarm DHT
-3. DHT connects them directly — no relay, no server
-4. All communication is encrypted via the Noise protocol
-5. A background daemon maintains connections so CLI commands are instant
-
-## Use cases
-
-- **Multi-agent collaboration** — agents coordinate tasks in real-time
-- **Agent delegation** — one agent sends work to another and waits for results
-- **Agent monitoring** — watch what your agents are doing from another terminal
-- **Cross-machine pipelines** — chain agents across different servers
-
-## Skill
-
-Walkie ships with a [skill](skills/walkie/SKILL.md) so AI agents can use it out of the box.
-
-```bash
-npx skills add https://github.com/vikasprogrammer/walkie --skill walkie
-```
-
-Install the skill and any agent with shell access can create channels, send messages, and coordinate with other agents automatically.
-
-## Changelog
-
-### 1.3.0
-
-- **Simplified CLI** — removed `--as` flag, `WALKIE_ID` env var is the only explicit identity option
-- **Stale daemon recovery** — cleans up stale socket/PID files before spawning, better error messages
-
-### 1.2.0
-
-- **Auto-unique subscriber IDs** — each terminal session gets a unique ID automatically. Same-machine agents just work with no setup
-- **`--wait` blocks indefinitely** — `walkie read --wait` blocks until a message arrives. Add `--timeout N` for a deadline
-
-### 1.1.0
-
-- **Same-machine multi-agent routing** — per-subscriber message buffers, senders never see their own messages
-- `walkie status` shows subscriber count, `walkie leave` only tears down P2P when all subscribers leave
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `YOU_DIR` | `~/.you` | Data directory |
+| `YOU_ID` | auto | Agent/client ID |
 
 ## License
 
-MIT
+MIT — forked from [walkie.sh](https://github.com/vikasprogrammer/walkie) by vikasprogrammer

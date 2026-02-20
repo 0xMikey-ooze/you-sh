@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 320px; background: #0a0a0b; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; padding: 16px; }
+h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.subtitle { color: #888; font-size: 11px; margin-bottom: 16px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 10px 12px; background: #141416; border-radius: 8px; }
+.toggle-label { font-weight: 500; }
+.toggle { position: relative; width: 44px; height: 24px; cursor: pointer; }
+.toggle input { display: none; }
+.toggle .slider { position: absolute; inset: 0; background: #333; border-radius: 12px; transition: .2s; }
+.toggle .slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #888; border-radius: 50%; transition: .2s; }
+.toggle input:checked + .slider { background: #22c55e; }
+.toggle input:checked + .slider::before { transform: translateX(20px); background: #fff; }
+.stats { background: #141416; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.stat-row { display: flex; justify-content: space-between; padding: 4px 0; }
+.stat-val { color: #22c55e; font-weight: 600; }
+.cats { margin-top: 8px; }
+.cat-tag { display: inline-block; background: #1e1e22; color: #22c55e; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin: 2px 2px; }
+.section-label { font-size: 11px; color: #888; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+input[type="text"] { width: 100%; background: #141416; border: 1px solid #2a2a2e; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 12px; outline: none; }
+input[type="text"]:focus { border-color: #22c55e; }
+button { width: 100%; background: #1e1e22; color: #888; border: 1px solid #2a2a2e; padding: 8px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+button:hover { color: #fff; border-color: #444; }
+.green-dot { display: inline-block; width: 6px; height: 6px; background: #22c55e; border-radius: 50%; margin-right: 6px; }
+.red-dot { background: #ef4444; }
+</style>
+</head>
+<body>
+  <h1>🍽 Taste Feed</h1>
+  <div class="subtitle">Streaming your taste to AI agents</div>
+
+  <div class="toggle-row">
+    <span class="toggle-label"><span id="dot" class="green-dot"></span>Feed <span id="status-text">ON</span></span>
+    <label class="toggle"><input type="checkbox" id="toggle" checked><span class="slider"></span></label>
+  </div>
+
+  <div class="section-label">Today's Stats</div>
+  <div class="stats">
+    <div class="stat-row"><span>Signals captured</span><span class="stat-val" id="s-signals">0</span></div>
+    <div class="stat-row"><span>Pages visited</span><span class="stat-val" id="s-pages">0</span></div>
+    <div class="stat-row"><span>Explicit actions</span><span class="stat-val" id="s-actions">0</span></div>
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <div class="section-label">Endpoint</div>
+  <input type="text" id="endpoint" placeholder="http://localhost:3847/taste">
+
+  <button id="clear">Clear today's data</button>
+
+<script src="popup.js"></script>
+</body>
+</html>

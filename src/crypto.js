@@ -2,7 +2,7 @@ const crypto = require('crypto')
 
 function deriveTopic(channel, secret) {
   return crypto.createHash('sha256')
-    .update(`walkie:${channel}:${secret}`)
+    .update(`you:${channel}:${secret}`)
     .digest()
 }
 

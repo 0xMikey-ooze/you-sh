@@ -4,7 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const { deriveTopic, agentId } = require('./crypto')
 
-const WALKIE_DIR = process.env.WALKIE_DIR || path.join(process.env.HOME, '.walkie')
+const WALKIE_DIR = process.env.YOU_DIR || path.join(process.env.HOME, '.you')
 const SOCKET_PATH = path.join(WALKIE_DIR, 'daemon.sock')
 const PID_FILE = path.join(WALKIE_DIR, 'daemon.pid')
 const LOG_FILE = path.join(WALKIE_DIR, 'daemon.log')

@@ -3,7 +3,7 @@ const path = require('path')
 const { spawn } = require('child_process')
 const fs = require('fs')
 
-const WALKIE_DIR = process.env.WALKIE_DIR || path.join(process.env.HOME, '.walkie')
+const WALKIE_DIR = process.env.YOU_DIR || path.join(process.env.HOME, '.you')
 const SOCKET_PATH = path.join(WALKIE_DIR, 'daemon.sock')
 const PID_FILE = path.join(WALKIE_DIR, 'daemon.pid')
 
@@ -85,7 +85,7 @@ async function ensureDaemon() {
     } catch {}
   }
 
-  throw new Error('Failed to start walkie daemon. Check ~/.walkie/daemon.log for details')
+  throw new Error('Failed to start you daemon. Check ~/.you/daemon.log for details')
 }
 
 async function request(cmd, timeout) {
